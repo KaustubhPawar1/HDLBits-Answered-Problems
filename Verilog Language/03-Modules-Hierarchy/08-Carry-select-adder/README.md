@@ -7,9 +7,11 @@
 
 ## Problem Description
 
-The first 16 bits of two 32-bit numbers are added by a ripple-carry adder. To reduce the delay of the upper 16-bit adder, the upper half is computed twice: once assuming the carry-in is 0 and once assuming the carry-in is 1. A fast 16-bit 2-to-1 multiplexer selects the correct upper sum and carry-out once the lower carry-out is known.
+The lower 16 bits of two 32-bit numbers are added by a ripple-carry adder. To reduce delay, the upper 16-bit sum is computed twice: once assuming carry-in 0 and once assuming carry-in 1. The lower carry-out then selects the correct upper sum through a 16-bit 2-to-1 multiplexer.
 
-In this exercise, instantiate three `add16` modules to build the carry-select adder. The `add16` module adds two 16-bit numbers with a carry-in and produces a 16-bit sum and carry-out.
+Instantiate three `add16` modules to build the carry-select adder.
+
+![Carry-select adder circuit](images/circuit.png)
 
 ## Requirements
 
@@ -27,7 +29,13 @@ In this exercise, instantiate three `add16` modules to build the carry-select ad
 
 ## My Approach
 
-The first `add16` adds the least-significant 16-bit halves with a carry-in of 0. The remaining two `add16` modules add the most-significant halves in parallel, one with a carry-in of 0 and one with a carry-in of 1. The carry-out from the first adder selects the correct upper sum and final carry-out with a 16-bit 2-to-1 multiplexer.
+The lower `add16` received carry-in 0 and produced `lower_cout`. Two upper adders calculated the upper sum with carry-in 0 and 1 in parallel. I used the lower carry-out to select the correct upper sum.
+
+```verilog
+assign upper_sum =
+    ({16{~lower_cout}} & upper_sum_0)
+  | ({16{ lower_cout}} & upper_sum_1);
+```
 
 ## Verilog Solution
 
@@ -35,7 +43,9 @@ See [`solution.v`](solution.v).
 
 ## Simulation Results
 
-Validated by the HDLBits carry-select adder exercise.
+The 32-bit sum matched the expected result for all tested inputs.
+
+![Carry-select adder simulation results](images/simulation_results.png)
 
 ## Reference
 
